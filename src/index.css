@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #ffffff;
+  --bg-subtle: #f4f6fb;
+  --brand-navy-deep: #07103f;
+  --brand-navy: #0e1d5c;
+  --brand-navy-soft: #1a2d7a;
+  --brand-yellow: #ffc20e;
+  --brand-yellow-hover: #e6ab00;
+  --text-ink: #0b1333;
+  --text-muted: #4a5678;
+  --border-hairline: #e2e8f0;
+}
+
+@layer base {
+  html {
+    font-family: 'Hind Siliguri', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--text-ink);
+    background-color: var(--bg-canvas);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  .font-brand {
+    font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: 'IBM Plex Mono', 'Hind Siliguri', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

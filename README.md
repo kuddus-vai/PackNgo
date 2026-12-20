@@ -1,11 +1,33 @@
-<div align="center">
+# packNgo — বাসা ও অফিস শিফটিং, ট্রান্সপোর্টেশন, এসি ও ক্লিনিং সার্ভিস
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+**ঝামেলা সামলাবো আমরা, আপনি থাকুন রিল্যাক্সে!**
 
-  <h1>Built with AI Studio</h2>
+A Bangla-first, static React + Vite + Tailwind CSS website for **packNgo** (Bangladesh).
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- **Hotlines:** `01337-511682` (Call & WhatsApp), `01681-530474`
+- **Email:** `packngoshifting@gmail.com`
+- **Facebook:** [facebook.com/packngoshifting](https://www.facebook.com/packngoshifting)
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Local Development
 
-</div>
+```bash
+npm install
+npm run dev
+```
+
+## Build & Verify
+
+```bash
+npm run lint
+npm run build
+npm run preview
+```
+
+## Publish on GitHub Pages
+
+This repository includes `.github/workflows/deploy.yml` and relative Vite bundling (`base: './'`), so it works on both `https://<username>.github.io/<repo>/` and custom domains.
+
+1. Push the project to the `main` branch on GitHub.
+2. Open your repository **Settings → Pages**.
+3. Under **Build and deployment → Source**, select **GitHub Actions**.
+4. Wait ~1 minute for the **Deploy to GitHub Pages** workflow to finish. Your live site URL will appear in the Pages settings and Actions tab.

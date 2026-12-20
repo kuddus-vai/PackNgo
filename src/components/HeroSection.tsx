@@ -1,0 +1,269 @@
+import { ArrowRight, Calculator, MapPin, PhoneCall, ShieldCheck } from 'lucide-react';
+import { motion } from 'motion/react';
+import { useState } from 'react';
+import {
+  ALL_POPULAR_AREAS,
+  BRAND_INFO,
+  EstimatorState,
+  SERVICE_CATEGORY_LABELS,
+  ServiceCategoryId,
+} from '../data/packngoData';
+
+interface HeroSectionProps {
+  estimator: EstimatorState;
+  onUpdateEstimator: (patch: Partial<EstimatorState>) => void;
+  onJumpToEstimator: () => void;
+  onOpenBooking: () => void;
+}
+
+export function HeroSection({
+  estimator,
+  onUpdateEstimator,
+  onJumpToEstimator,
+  onOpenBooking,
+}: HeroSectionProps) {
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
+
+  const handleQuickEstimateSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onJumpToEstimator();
+  };
+
+  return (
+    <section id="top" className="relative bg-[#07103F] text-white overflow-hidden">
+      {/* Subtle architectural grid lines on Midnight Navy */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.06]"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
+          backgroundSize: '64px 64px',
+        }}
+      />
+
+      <div className="relative max-w-[1200px] mx-auto px-4 sm:px-6 pt-12 pb-10 lg:pt-16 lg:pb-14">
+        {/* Balanced 2-Column Hero Split with items-stretch */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+          {/* Left Narrative Column */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-6 flex flex-col justify-between py-1"
+          >
+            <div>
+              {/* Quiet unboxed kicker metadata */}
+              <p className="text-sm font-medium text-[#FFC20E] tracking-[0.01em] mb-4">
+                ঢাকা ও সারাদেশে · সপ্তাহে ৭ দিন · সুপারভাইজার নিয়ন্ত্রিত সার্ভিস
+              </p>
+
+              <h1
+                className="font-bold text-white leading-[1.16] tracking-[-0.015em] mb-5"
+                style={{ fontSize: 'clamp(2.25rem, 4.1vw, 3.6rem)' }}
+              >
+                শিফটিং নিয়ে দুশ্চিন্তা?{' '}
+                <span className="text-[#FFC20E]">ঝামেলা সামলাবো আমরা</span>, আপনি থাকুন রিল্যাক্সে!
+              </h1>
+
+              <p className="text-base sm:text-lg text-slate-200/95 leading-[1.7] max-w-[54ch] mb-7">
+                বাসা ও অফিস শিফটিং, সেফ কাভার্ড ভ্যান ট্রান্সপোর্টেশন, এসি সার্ভিসিং এবং প্যাকিং ও ডিপ
+                ক্লিনিং—প্রফেশনাল সুপারভাইজার, এক্সপার্ট টেকনিশিয়ান আর দক্ষ লেবার টিমের হাতে আপনার
+                প্রতিটি জিনিস পৌঁছে যাবে নিরাপদে, সর্বোচ্চ যত্নে।
+              </p>
+
+              {/* Single Dominant Primary CTA + Clean Text Hotline */}
+              <div className="flex flex-wrap items-center gap-5 mb-8">
+                <button
+                  type="button"
+                  onClick={onOpenBooking}
+                  className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-lg bg-[#FFC20E] hover:bg-[#E6AB00] text-[#07103F] font-bold text-base transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <span>ফ্রি কোটেশন ও বুকিং করুন</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+
+                <a
+                  href={`tel:${BRAND_INFO.primaryPhoneRaw}`}
+                  className="inline-flex items-center gap-2.5 py-2 text-white hover:text-[#FFC20E] transition-colors duration-150 whitespace-nowrap shrink-0"
+                >
+                  <PhoneCall className="w-4 h-4 text-[#FFC20E]" />
+                  <span className="text-sm text-slate-300">সরাসরি কল:</span>
+                  <span className="font-mono-num text-base font-semibold tracking-tight">
+                    {BRAND_INFO.primaryPhoneDisplay}
+                  </span>
+                </a>
+              </div>
+            </div>
+
+            {/* Clean unboxed trust proof line separated by hairline */}
+            <div className="pt-6 border-t border-white/12 grid grid-cols-3 gap-4">
+              <div>
+                <p className="font-mono-num text-xl sm:text-2xl font-bold text-[#FFC20E]">৪-ইন-১</p>
+                <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+                  শিফটিং · ভ্যান · এসি · ক্লিনিং
+                </p>
+              </div>
+              <div>
+                <p className="font-mono-num text-xl sm:text-2xl font-bold text-white">৬৪ জেলা</p>
+                <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+                  ঢাকাসহ সারাদেশে সার্ভিস
+                </p>
+              </div>
+              <div>
+                <p className="font-mono-num text-xl sm:text-2xl font-bold text-white">১০০%</p>
+                <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+                  সুপারভাইজার তদারকি
+                </p>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Right High-Impact Editorial Visual Column */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.985 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-6 relative rounded-2xl overflow-hidden border border-white/15 bg-[#0E1D5C] min-h-[320px] lg:min-h-[450px]"
+          >
+            {!heroImgFailed ? (
+              <img
+                src={BRAND_INFO.images.heroCrew}
+                alt="প্যাকএনগো প্রফেশনাল শিফটিং টিম ঢাকায় নিরাপদে ফার্নিচার প্যাকিং করছেন"
+                referrerPolicy="no-referrer"
+                onError={() => setHeroImgFailed(true)}
+                className="w-full h-full object-cover object-center"
+              />
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#0E1D5C] to-[#07103F]">
+                <img
+                  src={BRAND_INFO.logoPrimary}
+                  alt="packNgo ব্র্যান্ড মার্ক"
+                  referrerPolicy="no-referrer"
+                  className="w-28 h-28 rounded-2xl object-cover mb-4 border border-white/20"
+                />
+                <p className="font-brand text-xl font-bold text-white">{BRAND_INFO.name}</p>
+                <p className="text-sm text-[#FFC20E] mt-1">{BRAND_INFO.taglineBn}</p>
+              </div>
+            )}
+
+            {/* Measured gradient scrim for WCAG AA legibility */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-[#07103F]/90 via-[#07103F]/20 to-transparent"
+            />
+
+            {/* Authentic packNgo Brand Mark & Crew Caption */}
+            <div className="absolute bottom-0 inset-x-0 p-5 sm:p-6 flex items-end justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <img
+                  src={BRAND_INFO.logoPrimary}
+                  alt="packNgo অফিশিয়াল লোগো"
+                  referrerPolicy="no-referrer"
+                  className="w-12 h-12 rounded-xl object-cover border border-[#FFC20E]/50 shrink-0"
+                />
+                <div>
+                  <p className="font-brand text-sm font-bold tracking-wide text-[#FFC20E]">
+                    {BRAND_INFO.taglineEn}
+                  </p>
+                  <p className="text-sm text-white/95 font-medium">
+                    নিজস্ব ইউনিফর্মড টিম · নিরাপদ বাবল র‍্যাপ প্যাকিং
+                  </p>
+                </div>
+              </div>
+              <ShieldCheck className="w-6 h-6 text-[#FFC20E] shrink-0 hidden sm:block" aria-hidden="true" />
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Full-Width 4-Column Quick Shifting Starter Strip Directly Below Hero Split */}
+        <form
+          onSubmit={handleQuickEstimateSubmit}
+          aria-label="দ্রুত শিফটিং খরচ যাচাই"
+          className="mt-8 lg:mt-10 bg-white text-[#0B1333] rounded-xl p-4 sm:p-5 border border-slate-200/90 shadow-lg shadow-black/20"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+            <div>
+              <label
+                htmlFor="quick-service"
+                className="block text-xs font-semibold text-[#4A5678] mb-1.5"
+              >
+                কোন সার্ভিসটি প্রয়োজন?
+              </label>
+              <select
+                id="quick-service"
+                value={estimator.serviceCategory}
+                onChange={(e) =>
+                  onUpdateEstimator({ serviceCategory: e.target.value as ServiceCategoryId })
+                }
+                className="w-full h-11 px-3.5 rounded-lg border border-slate-300 bg-[#F4F6FB] text-sm font-semibold text-[#0B1333] focus:outline-none focus:border-[#07103F]"
+              >
+                {(Object.keys(SERVICE_CATEGORY_LABELS) as ServiceCategoryId[]).map((key) => (
+                  <option key={key} value={key}>
+                    {SERVICE_CATEGORY_LABELS[key]}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="quick-pickup"
+                className="block text-xs font-semibold text-[#4A5678] mb-1.5"
+              >
+                কোথা থেকে শিফট করবেন? (পিকআপ)
+              </label>
+              <div className="relative">
+                <MapPin className="w-4 h-4 text-[#07103F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <select
+                  id="quick-pickup"
+                  value={estimator.pickupArea}
+                  onChange={(e) => onUpdateEstimator({ pickupArea: e.target.value })}
+                  className="w-full h-11 pl-9 pr-3 rounded-lg border border-slate-300 bg-[#F4F6FB] text-sm font-semibold text-[#0B1333] focus:outline-none focus:border-[#07103F]"
+                >
+                  {ALL_POPULAR_AREAS.map((area) => (
+                    <option key={`pickup-${area}`} value={area}>
+                      {area}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="quick-drop"
+                className="block text-xs font-semibold text-[#4A5678] mb-1.5"
+              >
+                কোথায় যাবেন? (গন্তব্য)
+              </label>
+              <div className="relative">
+                <MapPin className="w-4 h-4 text-[#E6AB00] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <select
+                  id="quick-drop"
+                  value={estimator.dropArea}
+                  onChange={(e) => onUpdateEstimator({ dropArea: e.target.value })}
+                  className="w-full h-11 pl-9 pr-3 rounded-lg border border-slate-300 bg-[#F4F6FB] text-sm font-semibold text-[#0B1333] focus:outline-none focus:border-[#07103F]"
+                >
+                  {ALL_POPULAR_AREAS.map((area) => (
+                    <option key={`drop-${area}`} value={area}>
+                      {area}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full h-11 px-5 rounded-lg bg-[#07103F] hover:bg-[#112266] text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer whitespace-nowrap"
+            >
+              <Calculator className="w-4 h-4 text-[#FFC20E]" />
+              <span>আনুমানিক খরচ দেখুন</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+  );
+}
