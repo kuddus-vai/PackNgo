@@ -1,10 +1,4 @@
-import {
-  CheckCircle2,
-  Copy,
-  MessageCircle,
-  PhoneCall,
-  X,
-} from 'lucide-react';
+import { CheckCircle2, Copy, MessageCircle, PhoneCall, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
   BRAND_INFO,
@@ -12,12 +6,16 @@ import {
   calculateShiftingEstimate,
   EstimatorState,
   formatBDT,
+  getAreaLabel,
+  Language,
   PROPERTY_SIZE_OPTIONS,
   SERVICE_CATEGORY_LABELS,
   validateBangladeshPhone,
 } from '../data/packngoData';
+import { UI_COPY } from '../data/uiCopy';
 
 interface BookingModalProps {
+  lang: Language;
   isOpen: boolean;
   onClose: () => void;
   estimator: EstimatorState;
@@ -34,7 +32,7 @@ function generateReferenceId(): string {
   return `PNG-${digits}`;
 }
 
-export function BookingModal({ isOpen, onClose, estimator }: BookingModalProps) {
+export function BookingModal({ lang, isOpen, onClose, estimator }: BookingModalProps) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [preferredDate, setPreferredDate] = useState(getTomorrowIsoDate);
@@ -43,10 +41,13 @@ export function BookingModal({ isOpen, onClose, estimator }: BookingModalProps) 
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const estimate = calculateShiftingEstimate(estimator);
+  const t = UI_COPY[lang].booking;
+  const estimate = calculateShiftingEstimate(estimator, lang);
   const sizeObj =
     PROPERTY_SIZE_OPTIONS.find((item) => item.id === estimator.propertySize) ??
     PROPERTY_SIZE_OPTIONS[1];
+  const pickupLabel = getAreaLabel(estimator.pickupAreaId, lang);
+  const dropLabel = getAreaLabel(estimator.dropAreaId, lang);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -64,10 +65,10 @@ export function BookingModal({ isOpen, onClose, estimator }: BookingModalProps) 
     const nextErrors: { name?: string; phone?: string } = {};
 
     if (name.trim().length < 2) {
-      nextErrors.name = 'অনুগ্রহ করে আপনার নাম লিখুন (কমপক্ষে ২ অক্ষর)।';
+      nextErrors.name = t.nameError;
     }
 
-    const phoneValidation = validateBangladeshPhone(phone);
+    const phoneValidation = validateBangladeshPhone(phone, lang);
     if (!phoneValidation.valid) {
       nextErrors.phone = phoneValidation.message;
     }
@@ -89,18 +90,19 @@ export function BookingModal({ isOpen, onClose, estimator }: BookingModalProps) 
     notes,
     state: estimator,
     estimate,
+    lang,
   });
 
   const handleCopySummary = async () => {
     const summaryText = [
-      `packNgo বুকিং রেফারেন্স: ${submittedRef ?? 'N/A'}`,
-      `নাম: ${name.trim()}`,
-      `মোবাইল: ${phone.trim()}`,
-      `তারিখ: ${preferredDate}`,
-      `সেবা: ${SERVICE_CATEGORY_LABELS[estimator.serviceCategory]} (${sizeObj.label})`,
-      `রুট: ${estimator.pickupArea} → ${estimator.dropArea}`,
-      `আনুমানিক বাজেট: ${formatBDT(estimate.minTotal)} – ${formatBDT(estimate.maxTotal)}`,
-      `হটলাইন: ${BRAND_INFO.primaryPhoneDisplay}, ${BRAND_INFO.secondaryPhoneDisplay}`,
+      `${t.slipRef} ${submittedRef ?? 'N/A'}`,
+      `${t.slipName} ${name.trim()}`,
+      `${t.slipPhone} ${phone.trim()}`,
+      `${t.slipDate} ${preferredDate}`,
+      `${t.slipService} ${SERVICE_CATEGORY_LABELS[estimator.serviceCategory][lang]} (${sizeObj.label[lang]})`,
+      `${t.slipRoute} ${pickupLabel} → ${dropLabel}`,
+      `${t.slipBudget} ${formatBDT(estimate.minTotal, lang)} – ${formatBDT(estimate.maxTotal, lang)}`,
+      `${t.slipHotline} ${BRAND_INFO.primaryPhoneDisplay}, ${BRAND_INFO.secondaryPhoneDisplay}`,
     ].join('\n');
 
     try {
@@ -134,23 +136,21 @@ export function BookingModal({ isOpen, onClose, estimator }: BookingModalProps) 
           <div className="flex items-center gap-3">
             <img
               src={BRAND_INFO.logoPrimary}
-              alt="packNgo লোগো"
+              alt={UI_COPY[lang].nav.logoAlt}
               referrerPolicy="no-referrer"
               className="w-10 h-10 rounded-lg object-cover border border-[#FFC20E]/40"
             />
             <div>
               <h2 id="booking-modal-title" className="text-lg font-bold text-white">
-                {submittedRef ? 'বুকিং অনুরোধ প্রস্তুত হয়েছে' : 'ফ্রি কোটেশন ও বুকিং অনুরোধ'}
+                {submittedRef ? t.titleDone : t.titleNew}
               </h2>
-              <p className="text-xs text-[#FFC20E]">
-                সুপারভাইজার দ্রুত কল করে সময় ও চূড়ান্ত ভাড়া নিশ্চিত করবেন
-              </p>
+              <p className="text-xs text-[#FFC20E]">{t.subtitle}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={handleResetAndClose}
-            aria-label="বন্ধ করুন"
+            aria-label={t.closeAria}
             className="w-9 h-9 rounded-lg text-slate-200 hover:bg-white/10 hover:text-white flex items-center justify-center cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -160,11 +160,11 @@ export function BookingModal({ isOpen, onClose, estimator }: BookingModalProps) 
         {/* Selected Estimate Snapshot */}
         <div className="px-6 py-3.5 bg-[#F4F6FB] border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="font-semibold text-[#07103F]">
-            {SERVICE_CATEGORY_LABELS[estimator.serviceCategory]} · {sizeObj.label} ·{' '}
-            {estimator.pickupArea} → {estimator.dropArea}
+            {SERVICE_CATEGORY_LABELS[estimator.serviceCategory][lang]} · {sizeObj.label[lang]} ·{' '}
+            {pickupLabel} → {dropLabel}
           </span>
           <span className="font-mono-num font-bold text-[#0E1D5C]">
-            {formatBDT(estimate.minTotal)} – {formatBDT(estimate.maxTotal)}
+            {formatBDT(estimate.minTotal, lang)} – {formatBDT(estimate.maxTotal, lang)}
           </span>
         </div>
 
@@ -174,15 +174,10 @@ export function BookingModal({ isOpen, onClose, estimator }: BookingModalProps) 
               <div className="flex items-start gap-3.5 p-4 rounded-xl bg-[#F4F6FB] border border-slate-200">
                 <CheckCircle2 className="w-6 h-6 text-[#0E1D5C] shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-bold text-[#07103F]">
-                    ধন্যবাদ, {name}! আপনার বুকিং স্লিপ তৈরি হয়েছে।
-                  </p>
-                  <p className="text-xs text-[#4A5678] mt-1 leading-relaxed">
-                    দ্রুত কনফার্মেশনের জন্য নিচের বাটনে ক্লিক করে হোয়াটসঅ্যাপে আপনার বুকিং বিবরণ
-                    পাঠান অথবা সরাসরি আমাদের হটলাইনে কল করুন।
-                  </p>
+                  <p className="text-sm font-bold text-[#07103F]">{t.thanks(name)}</p>
+                  <p className="text-xs text-[#4A5678] mt-1 leading-relaxed">{t.doneHint}</p>
                   <p className="font-mono-num text-sm font-bold text-[#07103F] mt-2">
-                    রেফারেন্স আইডি: {submittedRef}
+                    {t.refLabel} {submittedRef}
                   </p>
                 </div>
               </div>
@@ -195,7 +190,9 @@ export function BookingModal({ isOpen, onClose, estimator }: BookingModalProps) 
                   className="w-full py-3.5 px-5 rounded-lg bg-[#FFC20E] hover:bg-[#E6AB00] text-[#07103F] font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  <span>হোয়াটসঅ্যাপে বুকিং পাঠান ({BRAND_INFO.primaryPhoneDisplay})</span>
+                  <span>
+                    {t.sendWhatsapp} ({BRAND_INFO.primaryPhoneDisplay})
+                  </span>
                 </a>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -205,7 +202,7 @@ export function BookingModal({ isOpen, onClose, estimator }: BookingModalProps) 
                     className="py-2.5 px-4 rounded-lg border border-slate-300 hover:bg-slate-50 text-[#07103F] font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Copy className="w-3.5 h-3.5" />
-                    <span>{copied ? 'বুকিং বিবরণ কপি হয়েছে' : 'বুকিং বিবরণ কপি করুন'}</span>
+                    <span>{copied ? t.copiedDetails : t.copyDetails}</span>
                   </button>
 
                   <a
@@ -213,7 +210,9 @@ export function BookingModal({ isOpen, onClose, estimator }: BookingModalProps) 
                     className="py-2.5 px-4 rounded-lg bg-[#07103F] hover:bg-[#112266] text-white font-semibold text-xs inline-flex items-center justify-center gap-1.5"
                   >
                     <PhoneCall className="w-3.5 h-3.5 text-[#FFC20E]" />
-                    <span className="font-mono-num">কল: {BRAND_INFO.primaryPhoneDisplay}</span>
+                    <span className="font-mono-num">
+                      {t.callLabel} {BRAND_INFO.primaryPhoneDisplay}
+                    </span>
                   </a>
                 </div>
               </div>
@@ -223,14 +222,14 @@ export function BookingModal({ isOpen, onClose, estimator }: BookingModalProps) 
                 onClick={() => setSubmittedRef(null)}
                 className="w-full text-center text-xs font-semibold text-[#4A5678] hover:text-[#07103F] cursor-pointer py-1"
               >
-                তথ্য পরিবর্তন করতে চান? ফিরে যান
+                {t.editReturn}
               </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
               <div>
                 <label htmlFor="booking-name" className="block text-sm font-bold text-[#07103F] mb-1">
-                  আপনার নাম <span className="text-red-600">*</span>
+                  {t.nameLabel} <span className="text-red-600">*</span>
                 </label>
                 <input
                   id="booking-name"
@@ -241,7 +240,7 @@ export function BookingModal({ isOpen, onClose, estimator }: BookingModalProps) 
                     setName(e.target.value);
                     if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
                   }}
-                  placeholder="যেমন: তানভীর আহমেদ"
+                  placeholder={t.namePlaceholder}
                   className={`w-full h-11 px-3.5 rounded-lg border text-sm text-[#0B1333] focus:outline-none ${
                     errors.name
                       ? 'border-red-500 bg-red-50/40'
@@ -260,7 +259,7 @@ export function BookingModal({ isOpen, onClose, estimator }: BookingModalProps) 
                   htmlFor="booking-phone"
                   className="block text-sm font-bold text-[#07103F] mb-1"
                 >
-                  মোবাইল নম্বর (কল / হোয়াটসঅ্যাপ) <span className="text-red-600">*</span>
+                  {t.phoneLabel} <span className="text-red-600">*</span>
                 </label>
                 <input
                   id="booking-phone"
@@ -290,7 +289,7 @@ export function BookingModal({ isOpen, onClose, estimator }: BookingModalProps) 
                   htmlFor="booking-date"
                   className="block text-sm font-bold text-[#07103F] mb-1"
                 >
-                  সম্ভাব্য শিফটিং তারিখ
+                  {t.dateLabel}
                 </label>
                 <input
                   id="booking-date"
@@ -307,14 +306,14 @@ export function BookingModal({ isOpen, onClose, estimator }: BookingModalProps) 
                   htmlFor="booking-notes"
                   className="block text-sm font-bold text-[#07103F] mb-1"
                 >
-                  মালামাল বা বিশেষ নির্দেশনা (ঐচ্ছিক)
+                  {t.notesLabel}
                 </label>
                 <textarea
                   id="booking-notes"
                   rows={3}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="যেমন: ২টি খাট, ১টি ডাবল ডোর ফ্রিজ, ১টি এসি খুলতে ও নতুন বাসায় লাগাতে হবে..."
+                  placeholder={t.notesPlaceholder}
                   className="w-full p-3.5 rounded-lg border border-slate-300 text-sm text-[#0B1333] focus:outline-none focus:border-[#07103F] resize-none"
                 />
               </div>
@@ -323,11 +322,11 @@ export function BookingModal({ isOpen, onClose, estimator }: BookingModalProps) 
                 type="submit"
                 className="w-full py-3.5 px-5 rounded-lg bg-[#FFC20E] hover:bg-[#E6AB00] text-[#07103F] font-bold text-base transition-colors cursor-pointer"
               >
-                বুকিং স্লিপ তৈরি করুন
+                {t.submitBtn}
               </button>
 
               <p className="text-center text-xs text-[#4A5678]">
-                অথবা সরাসরি কল করুন:{' '}
+                {t.orCall}{' '}
                 <a
                   href={`tel:${BRAND_INFO.primaryPhoneRaw}`}
                   className="font-mono-num font-bold text-[#07103F] underline"

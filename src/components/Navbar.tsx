@@ -1,25 +1,64 @@
 import { Menu, PhoneCall, X } from 'lucide-react';
 import { useState } from 'react';
-import { BRAND_INFO } from '../data/packngoData';
+import { BRAND_INFO, Language } from '../data/packngoData';
+import { UI_COPY } from '../data/uiCopy';
 
 interface NavbarProps {
+  lang: Language;
+  onChangeLang: (lang: Language) => void;
   onOpenBooking: () => void;
 }
 
-const NAV_LINKS = [
-  { href: '#services', label: 'সেবাসমূহ' },
-  { href: '#fleet-packages', label: 'গাড়ি ও প্যাকেজ' },
-  { href: '#estimator', label: 'খরচ হিসাব' },
-  { href: '#process', label: 'কাজের ধাপ' },
-  { href: '#contact', label: 'যোগাযোগ' },
-];
-
-export function Navbar({ onOpenBooking }: NavbarProps) {
+export function Navbar({ lang, onChangeLang, onOpenBooking }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const t = UI_COPY[lang].nav;
+
+  const navLinks = [
+    { href: '#services', label: t.services },
+    { href: '#fleet-packages', label: t.fleetPackages },
+    { href: '#estimator', label: t.estimator },
+    { href: '#process', label: t.process },
+    { href: '#contact', label: t.contact },
+  ];
+
+  const renderLangToggle = (compact = false) => (
+    <div
+      role="group"
+      aria-label={t.langSwitchAria}
+      className={`inline-flex items-center p-0.5 rounded-lg bg-white/10 border border-white/15 shrink-0 ${
+        compact ? 'text-[11px]' : 'text-xs'
+      }`}
+    >
+      <button
+        type="button"
+        onClick={() => onChangeLang('en')}
+        aria-pressed={lang === 'en'}
+        className={`px-2.5 py-1.5 rounded-md font-brand font-bold transition-colors duration-150 cursor-pointer whitespace-nowrap leading-none ${
+          lang === 'en'
+            ? 'bg-[#FFC20E] text-[#07103F]'
+            : 'text-slate-200 hover:text-white'
+        }`}
+      >
+        EN
+      </button>
+      <button
+        type="button"
+        onClick={() => onChangeLang('bn')}
+        aria-pressed={lang === 'bn'}
+        className={`px-2.5 py-1.5 rounded-md font-brand font-bold transition-colors duration-150 cursor-pointer whitespace-nowrap leading-none ${
+          lang === 'bn'
+            ? 'bg-[#FFC20E] text-[#07103F]'
+            : 'text-slate-200 hover:text-white'
+        }`}
+      >
+        BN
+      </button>
+    </div>
+  );
 
   return (
     <header className="sticky top-0 z-40 bg-[#07103F]/95 backdrop-blur-md border-b border-white/10">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 lg:gap-8">
         {/* Zone 1: Single-line Brand Lockup */}
         <a
           href="#top"
@@ -27,7 +66,7 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
         >
           <img
             src={BRAND_INFO.logoPrimary}
-            alt="packNgo লোগো"
+            alt={t.logoAlt}
             referrerPolicy="no-referrer"
             className="w-9 h-9 rounded-lg object-cover border border-white/15 shrink-0"
           />
@@ -36,12 +75,12 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
           </span>
         </a>
 
-        {/* Zone 2: 5 Concise Single-Line Bangla Navigation Links */}
+        {/* Zone 2: 5 Concise Single-Line Navigation Links */}
         <nav
-          aria-label="মূল নেভিগেশন"
-          className="hidden md:flex items-center gap-7 text-[15px] font-medium text-slate-200"
+          aria-label={t.ariaMain}
+          className="hidden md:flex items-center gap-5 lg:gap-7 text-[14px] lg:text-[15px] font-medium text-slate-200"
         >
-          {NAV_LINKS.map((link) => (
+          {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
@@ -52,22 +91,24 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
           ))}
         </nav>
 
-        {/* Zone 3: 1 Primary Action */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 3: EN/BN Language Toggle + Primary Action */}
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          {renderLangToggle()}
+
           <button
             type="button"
             onClick={onOpenBooking}
-            className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-sm font-bold text-[#07103F] bg-[#FFC20E] hover:bg-[#E6AB00] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="hidden sm:inline-flex items-center justify-center px-4 lg:px-5 py-2.5 text-sm font-bold text-[#07103F] bg-[#FFC20E] hover:bg-[#E6AB00] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            এখনই বুক করুন
+            {t.bookNow}
           </button>
 
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
-            aria-label={mobileMenuOpen ? 'মেনু বন্ধ করুন' : 'মেনু খুলুন'}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg text-white hover:bg-white/10 transition-colors cursor-pointer"
+            aria-label={mobileMenuOpen ? t.closeMenu : t.openMenu}
+            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -77,8 +118,8 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <div className="md:hidden bg-[#07103F] border-t border-white/10 px-4 py-4 space-y-2">
-          <nav aria-label="মোবাইল নেভিগেশন" className="flex flex-col space-y-1">
-            {NAV_LINKS.map((link) => (
+          <nav aria-label={t.ariaMobile} className="flex flex-col space-y-1">
+            {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
@@ -99,7 +140,7 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
               }}
               className="w-full py-3 px-4 rounded-lg bg-[#FFC20E] text-[#07103F] font-bold text-base text-center cursor-pointer"
             >
-              ফ্রি কোটেশন ও বুকিং করুন
+              {t.bookMobile}
             </button>
             <a
               href={`tel:${BRAND_INFO.primaryPhoneRaw}`}

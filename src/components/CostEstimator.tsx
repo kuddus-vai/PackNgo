@@ -8,30 +8,42 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import {
-  ALL_POPULAR_AREAS,
+  ALL_AREAS,
   BRAND_INFO,
   buildWhatsAppBookingUrl,
   calculateShiftingEstimate,
   EstimatorState,
   formatBDT,
+  formatDigits,
+  getAreaLabel,
+  isInterdistrictArea,
+  Language,
   PROPERTY_SIZE_OPTIONS,
   PropertySizeId,
   RouteScopeId,
   SERVICE_CATEGORY_LABELS,
   ServiceCategoryId,
-  toBanglaDigits,
 } from '../data/packngoData';
+import { UI_COPY } from '../data/uiCopy';
 
 interface CostEstimatorProps {
+  lang: Language;
   state: EstimatorState;
   onChange: (patch: Partial<EstimatorState>) => void;
   onReset: () => void;
   onOpenBooking: () => void;
 }
 
-export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostEstimatorProps) {
-  const estimate = calculateShiftingEstimate(state);
-  const whatsappUrl = buildWhatsAppBookingUrl({ state, estimate });
+export function CostEstimator({
+  lang,
+  state,
+  onChange,
+  onReset,
+  onOpenBooking,
+}: CostEstimatorProps) {
+  const t = UI_COPY[lang].estimator;
+  const estimate = calculateShiftingEstimate(state, lang);
+  const whatsappUrl = buildWhatsAppBookingUrl({ state, estimate, lang });
 
   const updateAddon = <K extends keyof EstimatorState['addons']>(
     key: K,
@@ -50,11 +62,9 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold text-[#0E1D5C] mb-2">
-              ইনস্ট্যান্ট কস্ট ক্যালকুলেটর · স্বচ্ছ হিসাব
-            </p>
+            <p className="text-sm font-semibold text-[#0E1D5C] mb-2">{t.kicker}</p>
             <h2 className="text-3xl sm:text-4xl font-bold text-[#07103F] leading-[1.2] tracking-[-0.015em]">
-              ১ মিনিটে আপনার শিফটিংয়ের আনুমানিক খরচ হিসাব করুন
+              {t.heading}
             </h2>
           </div>
 
@@ -64,7 +74,7 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4A5678] hover:text-[#07103F] transition-colors self-start sm:self-auto cursor-pointer py-2"
           >
             <RotateCcw className="w-4 h-4" />
-            <span>রিসেট করুন</span>
+            <span>{t.reset}</span>
           </button>
         </div>
 
@@ -73,9 +83,7 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
           <div className="lg:col-span-7 space-y-8 rounded-2xl border border-slate-200 bg-[#F8FAFD] p-5 sm:p-7">
             {/* Step 1: Service Category */}
             <div>
-              <h3 className="text-base font-bold text-[#07103F] mb-3">
-                ০১. সেবার ধরন নির্বাচন করুন
-              </h3>
+              <h3 className="text-base font-bold text-[#07103F] mb-3">{t.step1}</h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {(Object.keys(SERVICE_CATEGORY_LABELS) as ServiceCategoryId[]).map((cat) => {
                   const active = state.serviceCategory === cat;
@@ -90,7 +98,7 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
                           : 'bg-white text-[#1E2B58] border-slate-200 hover:border-[#07103F]/40'
                       }`}
                     >
-                      {SERVICE_CATEGORY_LABELS[cat]}
+                      {SERVICE_CATEGORY_LABELS[cat][lang]}
                     </button>
                   );
                 })}
@@ -99,9 +107,7 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
 
             {/* Step 2: Property / Office Size */}
             <div>
-              <h3 className="text-base font-bold text-[#07103F] mb-3">
-                ০২. বাসা বা অফিসের আকার
-              </h3>
+              <h3 className="text-base font-bold text-[#07103F] mb-3">{t.step2}</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
                 {PROPERTY_SIZE_OPTIONS.map((opt) => {
                   const active = state.propertySize === opt.id;
@@ -121,14 +127,14 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
                           active ? 'text-[#FFC20E]' : 'text-[#07103F]'
                         }`}
                       >
-                        {opt.label}
+                        {opt.label[lang]}
                       </span>
                       <span
                         className={`block text-xs mt-0.5 ${
                           active ? 'text-slate-200' : 'text-[#4A5678]'
                         }`}
                       >
-                        {opt.sublabel}
+                        {opt.sublabel[lang]}
                       </span>
                     </button>
                   );
@@ -139,15 +145,13 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
             {/* Step 3: Route & Areas */}
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="text-base font-bold text-[#07103F]">
-                  ০৩. লোকেশন ও ফ্লোরের তথ্য
-                </h3>
+                <h3 className="text-base font-bold text-[#07103F]">{t.step3}</h3>
 
                 <div className="inline-flex p-1 bg-white rounded-lg border border-slate-200">
                   {(
                     [
-                      { id: 'dhaka', label: 'ঢাকার ভেতরে' },
-                      { id: 'interdistrict', label: 'আন্তঃজেলা (ঢাকার বাইরে)' },
+                      { id: 'dhaka', label: t.routeDhaka },
+                      { id: 'interdistrict', label: t.routeInterdistrict },
                     ] as { id: RouteScopeId; label: string }[]
                   ).map((routeOpt) => (
                     <button
@@ -172,17 +176,26 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
                     htmlFor="est-pickup-area"
                     className="block text-xs font-semibold text-[#4A5678] mb-1.5"
                   >
-                    পিকআপ এলাকা (বর্তমান ঠিকানা)
+                    {t.pickupAreaLabel}
                   </label>
                   <select
                     id="est-pickup-area"
-                    value={state.pickupArea}
-                    onChange={(e) => onChange({ pickupArea: e.target.value })}
+                    value={state.pickupAreaId}
+                    onChange={(e) => {
+                      const id = e.target.value;
+                      onChange({
+                        pickupAreaId: id,
+                        routeScope:
+                          isInterdistrictArea(id) || isInterdistrictArea(state.dropAreaId)
+                            ? 'interdistrict'
+                            : 'dhaka',
+                      });
+                    }}
                     className="w-full h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-[#0B1333] focus:outline-none focus:border-[#07103F]"
                   >
-                    {ALL_POPULAR_AREAS.map((area) => (
-                      <option key={`est-p-${area}`} value={area}>
-                        {area}
+                    {ALL_AREAS.map((area) => (
+                      <option key={`est-p-${area.id}`} value={area.id}>
+                        {area.label[lang]}
                       </option>
                     ))}
                   </select>
@@ -193,17 +206,26 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
                     htmlFor="est-drop-area"
                     className="block text-xs font-semibold text-[#4A5678] mb-1.5"
                   >
-                    ড্রপ এলাকা (নতুন ঠিকানা)
+                    {t.dropAreaLabel}
                   </label>
                   <select
                     id="est-drop-area"
-                    value={state.dropArea}
-                    onChange={(e) => onChange({ dropArea: e.target.value })}
+                    value={state.dropAreaId}
+                    onChange={(e) => {
+                      const id = e.target.value;
+                      onChange({
+                        dropAreaId: id,
+                        routeScope:
+                          isInterdistrictArea(id) || isInterdistrictArea(state.pickupAreaId)
+                            ? 'interdistrict'
+                            : 'dhaka',
+                      });
+                    }}
                     className="w-full h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-[#0B1333] focus:outline-none focus:border-[#07103F]"
                   >
-                    {ALL_POPULAR_AREAS.map((area) => (
-                      <option key={`est-d-${area}`} value={area}>
-                        {area}
+                    {ALL_AREAS.map((area) => (
+                      <option key={`est-d-${area.id}`} value={area.id}>
+                        {area.label[lang]}
                       </option>
                     ))}
                   </select>
@@ -216,24 +238,24 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
                   {/* Pickup floor */}
                   <div className="bg-white rounded-xl p-4 border border-slate-200 flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-xs font-semibold text-[#4A5678]">পিকআপ ফ্লোর</p>
+                      <p className="text-xs font-semibold text-[#4A5678]">{t.pickupFloorLabel}</p>
                       <p className="font-mono-num text-base font-bold text-[#07103F] mt-0.5">
                         {state.pickupFloor === 0
-                          ? 'নিচতলা'
-                          : `${toBanglaDigits(state.pickupFloor)} তলা`}
+                          ? t.groundFloor
+                          : t.floorSuffix(formatDigits(state.pickupFloor, lang))}
                       </p>
                       <button
                         type="button"
                         onClick={() => onChange({ hasPickupLift: !state.hasPickupLift })}
                         className="mt-1.5 text-xs font-semibold text-[#0E1D5C] underline underline-offset-2 cursor-pointer"
                       >
-                        {state.hasPickupLift ? 'লিফট আছে (বদলান)' : 'লিফট নেই (বদলান)'}
+                        {state.hasPickupLift ? t.liftYesToggle : t.liftNoToggle}
                       </button>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
-                        aria-label="পিকআপ ফ্লোর কমান"
+                        aria-label={t.pickupFloorDec}
                         onClick={() =>
                           onChange({ pickupFloor: Math.max(0, state.pickupFloor - 1) })
                         }
@@ -243,7 +265,7 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
                       </button>
                       <button
                         type="button"
-                        aria-label="পিকআপ ফ্লোর বাড়ান"
+                        aria-label={t.pickupFloorInc}
                         onClick={() =>
                           onChange({ pickupFloor: Math.min(18, state.pickupFloor + 1) })
                         }
@@ -257,24 +279,24 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
                   {/* Drop floor */}
                   <div className="bg-white rounded-xl p-4 border border-slate-200 flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-xs font-semibold text-[#4A5678]">নতুন বাসার ফ্লোর</p>
+                      <p className="text-xs font-semibold text-[#4A5678]">{t.dropFloorLabel}</p>
                       <p className="font-mono-num text-base font-bold text-[#07103F] mt-0.5">
                         {state.dropFloor === 0
-                          ? 'নিচতলা'
-                          : `${toBanglaDigits(state.dropFloor)} তলা`}
+                          ? t.groundFloor
+                          : t.floorSuffix(formatDigits(state.dropFloor, lang))}
                       </p>
                       <button
                         type="button"
                         onClick={() => onChange({ hasDropLift: !state.hasDropLift })}
                         className="mt-1.5 text-xs font-semibold text-[#0E1D5C] underline underline-offset-2 cursor-pointer"
                       >
-                        {state.hasDropLift ? 'লিফট আছে (বদলান)' : 'লিফট নেই (বদলান)'}
+                        {state.hasDropLift ? t.liftYesToggle : t.liftNoToggle}
                       </button>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
-                        aria-label="ড্রপ ফ্লোর কমান"
+                        aria-label={t.dropFloorDec}
                         onClick={() => onChange({ dropFloor: Math.max(0, state.dropFloor - 1) })}
                         className="w-9 h-9 rounded-lg border border-slate-300 flex items-center justify-center hover:bg-slate-100 cursor-pointer"
                       >
@@ -282,7 +304,7 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
                       </button>
                       <button
                         type="button"
-                        aria-label="ড্রপ ফ্লোর বাড়ান"
+                        aria-label={t.dropFloorInc}
                         onClick={() => onChange({ dropFloor: Math.min(18, state.dropFloor + 1) })}
                         className="w-9 h-9 rounded-lg border border-slate-300 flex items-center justify-center hover:bg-slate-100 cursor-pointer"
                       >
@@ -296,9 +318,7 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
 
             {/* Step 4: Add-on Services */}
             <div>
-              <h3 className="text-base font-bold text-[#07103F] mb-3">
-                ০৪. অতিরিক্ত প্রফেশনাল সাপোর্ট যোগ করুন
-              </h3>
+              <h3 className="text-base font-bold text-[#07103F] mb-3">{t.step4}</h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {state.serviceCategory !== 'ac-cleaning' && (
@@ -319,14 +339,14 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
                             state.addons.fullPacking ? 'text-[#FFC20E]' : 'text-[#07103F]'
                           }`}
                         >
-                          ফুল প্যাকিং ম্যাটেরিয়াল
+                          {t.packingTitle}
                         </p>
                         <p
                           className={`text-xs mt-0.5 ${
                             state.addons.fullPacking ? 'text-slate-200' : 'text-[#4A5678]'
                           }`}
                         >
-                          বাবল র‍্যাপ, স্ট্রেচ ফিল্ম, কার্টন ও লেবেলিং
+                          {t.packingSub}
                         </p>
                       </div>
                       <span
@@ -356,14 +376,14 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
                             state.addons.furnitureSetup ? 'text-[#FFC20E]' : 'text-[#07103F]'
                           }`}
                         >
-                          ফার্নিচার খোলা ও ফিটিং
+                          {t.setupTitle}
                         </p>
                         <p
                           className={`text-xs mt-0.5 ${
                             state.addons.furnitureSetup ? 'text-slate-200' : 'text-[#4A5678]'
                           }`}
                         >
-                          খাট, আলমারি, ডাইনিং ও ওয়াল টিভি সেটআপ
+                          {t.setupSub}
                         </p>
                       </div>
                       <span
@@ -397,14 +417,14 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
                         state.addons.deepCleaning ? 'text-[#FFC20E]' : 'text-[#07103F]'
                       }`}
                     >
-                      মুভ-ইন / মুভ-আউট ডিপ ক্লিনিং
+                      {t.cleaningTitle}
                     </p>
                     <p
                       className={`text-xs mt-0.5 ${
                         state.addons.deepCleaning ? 'text-slate-200' : 'text-[#4A5678]'
                       }`}
                     >
-                      ফ্লোর, কিচেন, বাথরুম ও গ্লাস সম্পূর্ণ পরিষ্কার
+                      {t.cleaningSub}
                     </p>
                   </div>
                   <span
@@ -421,15 +441,13 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
                 {/* AC Count Stepper */}
                 <div className="p-4 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-sm font-bold text-[#07103F]">এসি সার্ভিসিং / শিফটিং</p>
-                    <p className="text-xs text-[#4A5678] mt-0.5">
-                      গ্যাস লক খোলা, ওয়াশ ও ফিটিং
-                    </p>
+                    <p className="text-sm font-bold text-[#07103F]">{t.acTitle}</p>
+                    <p className="text-xs text-[#4A5678] mt-0.5">{t.acSub}</p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
-                      aria-label="এসি সংখ্যা কমান"
+                      aria-label={t.acDec}
                       onClick={() =>
                         updateAddon('acCount', Math.max(0, state.addons.acCount - 1))
                       }
@@ -438,11 +456,11 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
                       <Minus className="w-4 h-4" />
                     </button>
                     <span className="font-mono-num text-base font-bold text-[#07103F] w-6 text-center">
-                      {toBanglaDigits(state.addons.acCount)}
+                      {formatDigits(state.addons.acCount, lang)}
                     </span>
                     <button
                       type="button"
-                      aria-label="এসি সংখ্যা বাড়ান"
+                      aria-label={t.acInc}
                       onClick={() =>
                         updateAddon('acCount', Math.min(6, state.addons.acCount + 1))
                       }
@@ -458,40 +476,36 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
 
           {/* Right Midnight Navy Live Estimate Summary */}
           <aside className="lg:col-span-5 lg:sticky lg:top-24 rounded-2xl bg-[#07103F] text-white p-6 sm:p-7 border border-[#07103F]">
-            <p className="text-xs font-semibold text-[#FFC20E] mb-1.5">
-              আনুমানিক খরচের সারসংক্ষেপ
-            </p>
+            <p className="text-xs font-semibold text-[#FFC20E] mb-1.5">{t.summaryKicker}</p>
             <h3 className="text-xl font-bold text-white mb-5">
-              {state.pickupArea} → {state.dropArea}
+              {getAreaLabel(state.pickupAreaId, lang)} → {getAreaLabel(state.dropAreaId, lang)}
             </h3>
 
             {/* Live Tabular BDT Estimate */}
             <div className="pb-5 mb-5 border-b border-white/15">
-              <p className="text-xs text-slate-300 mb-1">সম্ভাব্য বাজেট রেঞ্জ</p>
+              <p className="text-xs text-slate-300 mb-1">{t.budgetRange}</p>
               <p className="font-mono-num text-3xl sm:text-4xl font-bold text-[#FFC20E] tracking-tight">
-                {formatBDT(estimate.minTotal)} – {formatBDT(estimate.maxTotal)}
+                {formatBDT(estimate.minTotal, lang)} – {formatBDT(estimate.maxTotal, lang)}
               </p>
-              <p className="text-xs text-slate-300 mt-2 leading-relaxed">
-                মালামালের চূড়ান্ত তালিকা দেখে ফ্রি ফিক্সড কোটেশন নিশ্চিত করা হবে।
-              </p>
+              <p className="text-xs text-slate-300 mt-2 leading-relaxed">{t.disclaimer}</p>
             </div>
 
             {/* Recommended Logistics Spec */}
             <div className="space-y-2 pb-5 mb-5 border-b border-white/15 text-sm">
               <div className="flex justify-between gap-4">
-                <span className="text-slate-300">প্রস্তাবিত গাড়ি</span>
+                <span className="text-slate-300">{t.recVehicle}</span>
                 <span className="font-semibold text-white text-right">
                   {estimate.recommendedVehicle}
                 </span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-slate-300">টিম সাপোর্ট</span>
+                <span className="text-slate-300">{t.recCrew}</span>
                 <span className="font-semibold text-white text-right">
                   {estimate.recommendedCrew}
                 </span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-slate-300">সম্ভাব্য সময়</span>
+                <span className="text-slate-300">{t.recTime}</span>
                 <span className="font-semibold text-white text-right">
                   {estimate.estimatedTime}
                 </span>
@@ -500,13 +514,13 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
 
             {/* Itemized Breakdown */}
             <div className="mb-6">
-              <p className="text-xs font-semibold text-slate-300 mb-3">খরচের বিভাজন</p>
+              <p className="text-xs font-semibold text-slate-300 mb-3">{t.breakdown}</p>
               <ul className="space-y-2 text-sm">
                 {estimate.lineItems.map((item) => (
                   <li key={item.label} className="flex items-start justify-between gap-4">
                     <span className="text-slate-200 leading-snug">{item.label}</span>
                     <span className="font-mono-num font-semibold text-white whitespace-nowrap shrink-0">
-                      {formatBDT(item.amount)}
+                      {formatBDT(item.amount, lang)}
                     </span>
                   </li>
                 ))}
@@ -520,7 +534,7 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
                 onClick={onOpenBooking}
                 className="w-full py-3.5 px-5 rounded-lg bg-[#FFC20E] hover:bg-[#E6AB00] text-[#07103F] font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer whitespace-nowrap"
               >
-                <span>বুকিং ও ফ্রি কল ব্যাক নিন</span>
+                <span>{t.bookCallbackCta}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
@@ -531,7 +545,7 @@ export function CostEstimator({ state, onChange, onReset, onOpenBooking }: CostE
                 className="w-full py-3 px-5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors duration-150 whitespace-nowrap"
               >
                 <MessageCircle className="w-4 h-4 text-[#FFC20E]" />
-                <span>হোয়াটসঅ্যাপে এই হিসাব পাঠান</span>
+                <span>{t.sendWhatsappCta}</span>
               </a>
 
               <div className="pt-2 flex items-center justify-center gap-4 text-xs text-slate-300">

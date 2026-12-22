@@ -2,14 +2,18 @@ import { ArrowRight, Calculator, MapPin, PhoneCall, ShieldCheck } from 'lucide-r
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import {
-  ALL_POPULAR_AREAS,
+  ALL_AREAS,
   BRAND_INFO,
   EstimatorState,
+  isInterdistrictArea,
+  Language,
   SERVICE_CATEGORY_LABELS,
   ServiceCategoryId,
 } from '../data/packngoData';
+import { UI_COPY } from '../data/uiCopy';
 
 interface HeroSectionProps {
+  lang: Language;
   estimator: EstimatorState;
   onUpdateEstimator: (patch: Partial<EstimatorState>) => void;
   onJumpToEstimator: () => void;
@@ -17,12 +21,14 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({
+  lang,
   estimator,
   onUpdateEstimator,
   onJumpToEstimator,
   onOpenBooking,
 }: HeroSectionProps) {
   const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const t = UI_COPY[lang].hero;
 
   const handleQuickEstimateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,21 +61,20 @@ export function HeroSection({
             <div>
               {/* Quiet unboxed kicker metadata */}
               <p className="text-sm font-medium text-[#FFC20E] tracking-[0.01em] mb-4">
-                ঢাকা ও সারাদেশে · সপ্তাহে ৭ দিন · সুপারভাইজার নিয়ন্ত্রিত সার্ভিস
+                {t.kicker}
               </p>
 
               <h1
-                className="font-bold text-white leading-[1.16] tracking-[-0.015em] mb-5"
-                style={{ fontSize: 'clamp(2.25rem, 4.1vw, 3.6rem)' }}
+                className="font-bold text-white leading-[1.15] tracking-[-0.02em] mb-5"
+                style={{ fontSize: 'clamp(2.25rem, 4.1vw, 3.5rem)' }}
               >
-                শিফটিং নিয়ে দুশ্চিন্তা?{' '}
-                <span className="text-[#FFC20E]">ঝামেলা সামলাবো আমরা</span>, আপনি থাকুন রিল্যাক্সে!
+                {t.headlineStart}
+                <span className="text-[#FFC20E]">{t.headlineHighlight}</span>
+                {t.headlineEnd}
               </h1>
 
               <p className="text-base sm:text-lg text-slate-200/95 leading-[1.7] max-w-[54ch] mb-7">
-                বাসা ও অফিস শিফটিং, সেফ কাভার্ড ভ্যান ট্রান্সপোর্টেশন, এসি সার্ভিসিং এবং প্যাকিং ও ডিপ
-                ক্লিনিং—প্রফেশনাল সুপারভাইজার, এক্সপার্ট টেকনিশিয়ান আর দক্ষ লেবার টিমের হাতে আপনার
-                প্রতিটি জিনিস পৌঁছে যাবে নিরাপদে, সর্বোচ্চ যত্নে।
+                {t.subtitle}
               </p>
 
               {/* Single Dominant Primary CTA + Clean Text Hotline */}
@@ -79,7 +84,7 @@ export function HeroSection({
                   onClick={onOpenBooking}
                   className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-lg bg-[#FFC20E] hover:bg-[#E6AB00] text-[#07103F] font-bold text-base transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                  <span>ফ্রি কোটেশন ও বুকিং করুন</span>
+                  <span>{t.primaryCta}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
 
@@ -88,7 +93,7 @@ export function HeroSection({
                   className="inline-flex items-center gap-2.5 py-2 text-white hover:text-[#FFC20E] transition-colors duration-150 whitespace-nowrap shrink-0"
                 >
                   <PhoneCall className="w-4 h-4 text-[#FFC20E]" />
-                  <span className="text-sm text-slate-300">সরাসরি কল:</span>
+                  <span className="text-sm text-slate-300">{t.directCall}</span>
                   <span className="font-mono-num text-base font-semibold tracking-tight">
                     {BRAND_INFO.primaryPhoneDisplay}
                   </span>
@@ -99,22 +104,22 @@ export function HeroSection({
             {/* Clean unboxed trust proof line separated by hairline */}
             <div className="pt-6 border-t border-white/12 grid grid-cols-3 gap-4">
               <div>
-                <p className="font-mono-num text-xl sm:text-2xl font-bold text-[#FFC20E]">৪-ইন-১</p>
-                <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
-                  শিফটিং · ভ্যান · এসি · ক্লিনিং
+                <p className="font-mono-num text-xl sm:text-2xl font-bold text-[#FFC20E]">
+                  {t.stat1Val}
                 </p>
+                <p className="text-xs sm:text-sm text-slate-300 mt-0.5">{t.stat1Label}</p>
               </div>
               <div>
-                <p className="font-mono-num text-xl sm:text-2xl font-bold text-white">৬৪ জেলা</p>
-                <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
-                  ঢাকাসহ সারাদেশে সার্ভিস
+                <p className="font-mono-num text-xl sm:text-2xl font-bold text-white">
+                  {t.stat2Val}
                 </p>
+                <p className="text-xs sm:text-sm text-slate-300 mt-0.5">{t.stat2Label}</p>
               </div>
               <div>
-                <p className="font-mono-num text-xl sm:text-2xl font-bold text-white">১০০%</p>
-                <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
-                  সুপারভাইজার তদারকি
+                <p className="font-mono-num text-xl sm:text-2xl font-bold text-white">
+                  {t.stat3Val}
                 </p>
+                <p className="text-xs sm:text-sm text-slate-300 mt-0.5">{t.stat3Label}</p>
               </div>
             </div>
           </motion.div>
@@ -129,7 +134,7 @@ export function HeroSection({
             {!heroImgFailed ? (
               <img
                 src={BRAND_INFO.images.heroCrew}
-                alt="প্যাকএনগো প্রফেশনাল শিফটিং টিম ঢাকায় নিরাপদে ফার্নিচার প্যাকিং করছেন"
+                alt={t.heroImgAlt}
                 referrerPolicy="no-referrer"
                 onError={() => setHeroImgFailed(true)}
                 className="w-full h-full object-cover object-center"
@@ -138,12 +143,14 @@ export function HeroSection({
               <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#0E1D5C] to-[#07103F]">
                 <img
                   src={BRAND_INFO.logoPrimary}
-                  alt="packNgo ব্র্যান্ড মার্ক"
+                  alt={UI_COPY[lang].nav.logoAlt}
                   referrerPolicy="no-referrer"
                   className="w-28 h-28 rounded-2xl object-cover mb-4 border border-white/20"
                 />
                 <p className="font-brand text-xl font-bold text-white">{BRAND_INFO.name}</p>
-                <p className="text-sm text-[#FFC20E] mt-1">{BRAND_INFO.taglineBn}</p>
+                <p className="text-sm text-[#FFC20E] mt-1">
+                  {lang === 'bn' ? BRAND_INFO.taglineBn : BRAND_INFO.taglineEn}
+                </p>
               </div>
             )}
 
@@ -158,7 +165,7 @@ export function HeroSection({
               <div className="flex items-center gap-3.5">
                 <img
                   src={BRAND_INFO.logoPrimary}
-                  alt="packNgo অফিশিয়াল লোগো"
+                  alt={UI_COPY[lang].nav.logoAlt}
                   referrerPolicy="no-referrer"
                   className="w-12 h-12 rounded-xl object-cover border border-[#FFC20E]/50 shrink-0"
                 />
@@ -166,12 +173,13 @@ export function HeroSection({
                   <p className="font-brand text-sm font-bold tracking-wide text-[#FFC20E]">
                     {BRAND_INFO.taglineEn}
                   </p>
-                  <p className="text-sm text-white/95 font-medium">
-                    নিজস্ব ইউনিফর্মড টিম · নিরাপদ বাবল র‍্যাপ প্যাকিং
-                  </p>
+                  <p className="text-sm text-white/95 font-medium">{t.badgeCaption}</p>
                 </div>
               </div>
-              <ShieldCheck className="w-6 h-6 text-[#FFC20E] shrink-0 hidden sm:block" aria-hidden="true" />
+              <ShieldCheck
+                className="w-6 h-6 text-[#FFC20E] shrink-0 hidden sm:block"
+                aria-hidden="true"
+              />
             </div>
           </motion.div>
         </div>
@@ -179,7 +187,7 @@ export function HeroSection({
         {/* Full-Width 4-Column Quick Shifting Starter Strip Directly Below Hero Split */}
         <form
           onSubmit={handleQuickEstimateSubmit}
-          aria-label="দ্রুত শিফটিং খরচ যাচাই"
+          aria-label={t.quickFormAria}
           className="mt-8 lg:mt-10 bg-white text-[#0B1333] rounded-xl p-4 sm:p-5 border border-slate-200/90 shadow-lg shadow-black/20"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
@@ -188,7 +196,7 @@ export function HeroSection({
                 htmlFor="quick-service"
                 className="block text-xs font-semibold text-[#4A5678] mb-1.5"
               >
-                কোন সার্ভিসটি প্রয়োজন?
+                {t.quickServiceLabel}
               </label>
               <select
                 id="quick-service"
@@ -200,7 +208,7 @@ export function HeroSection({
               >
                 {(Object.keys(SERVICE_CATEGORY_LABELS) as ServiceCategoryId[]).map((key) => (
                   <option key={key} value={key}>
-                    {SERVICE_CATEGORY_LABELS[key]}
+                    {SERVICE_CATEGORY_LABELS[key][lang]}
                   </option>
                 ))}
               </select>
@@ -211,19 +219,28 @@ export function HeroSection({
                 htmlFor="quick-pickup"
                 className="block text-xs font-semibold text-[#4A5678] mb-1.5"
               >
-                কোথা থেকে শিফট করবেন? (পিকআপ)
+                {t.quickPickupLabel}
               </label>
               <div className="relative">
                 <MapPin className="w-4 h-4 text-[#07103F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <select
                   id="quick-pickup"
-                  value={estimator.pickupArea}
-                  onChange={(e) => onUpdateEstimator({ pickupArea: e.target.value })}
+                  value={estimator.pickupAreaId}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    onUpdateEstimator({
+                      pickupAreaId: id,
+                      routeScope:
+                        isInterdistrictArea(id) || isInterdistrictArea(estimator.dropAreaId)
+                          ? 'interdistrict'
+                          : 'dhaka',
+                    });
+                  }}
                   className="w-full h-11 pl-9 pr-3 rounded-lg border border-slate-300 bg-[#F4F6FB] text-sm font-semibold text-[#0B1333] focus:outline-none focus:border-[#07103F]"
                 >
-                  {ALL_POPULAR_AREAS.map((area) => (
-                    <option key={`pickup-${area}`} value={area}>
-                      {area}
+                  {ALL_AREAS.map((area) => (
+                    <option key={`pickup-${area.id}`} value={area.id}>
+                      {area.label[lang]}
                     </option>
                   ))}
                 </select>
@@ -235,19 +252,28 @@ export function HeroSection({
                 htmlFor="quick-drop"
                 className="block text-xs font-semibold text-[#4A5678] mb-1.5"
               >
-                কোথায় যাবেন? (গন্তব্য)
+                {t.quickDropLabel}
               </label>
               <div className="relative">
                 <MapPin className="w-4 h-4 text-[#E6AB00] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <select
                   id="quick-drop"
-                  value={estimator.dropArea}
-                  onChange={(e) => onUpdateEstimator({ dropArea: e.target.value })}
+                  value={estimator.dropAreaId}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    onUpdateEstimator({
+                      dropAreaId: id,
+                      routeScope:
+                        isInterdistrictArea(id) || isInterdistrictArea(estimator.pickupAreaId)
+                          ? 'interdistrict'
+                          : 'dhaka',
+                    });
+                  }}
                   className="w-full h-11 pl-9 pr-3 rounded-lg border border-slate-300 bg-[#F4F6FB] text-sm font-semibold text-[#0B1333] focus:outline-none focus:border-[#07103F]"
                 >
-                  {ALL_POPULAR_AREAS.map((area) => (
-                    <option key={`drop-${area}`} value={area}>
-                      {area}
+                  {ALL_AREAS.map((area) => (
+                    <option key={`drop-${area.id}`} value={area.id}>
+                      {area.label[lang]}
                     </option>
                   ))}
                 </select>
@@ -259,7 +285,7 @@ export function HeroSection({
               className="w-full h-11 px-5 rounded-lg bg-[#07103F] hover:bg-[#112266] text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer whitespace-nowrap"
             >
               <Calculator className="w-4 h-4 text-[#FFC20E]" />
-              <span>আনুমানিক খরচ দেখুন</span>
+              <span>{t.quickSubmit}</span>
             </button>
           </div>
         </form>

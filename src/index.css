@@ -15,9 +15,13 @@
 
 @layer base {
   html {
-    font-family: 'Hind Siliguri', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Hind Siliguri', -apple-system, BlinkMacSystemFont, sans-serif;
     color: var(--text-ink);
     background-color: var(--bg-canvas);
+  }
+
+  html[lang='bn'] {
+    font-family: 'Hind Siliguri', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
   h1,
